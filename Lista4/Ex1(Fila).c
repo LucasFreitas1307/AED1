@@ -1,46 +1,58 @@
-#include <bits/stdc++.h>
-using namespace std;
+#include <stdio.h>
+#include <stdlib.h>
 
-int main() {
-    ios::sync_with_stdio(false);
-    cin.tie(nullptr);
+/* Fila com vetor: cada número entra uma vez e sai no máximo uma vez,
+   então um vetor com 'quantidadeNumeros' posições é suficiente. */
+typedef struct {
+    long long *elementos;
+    int inicio;
+    int fim;
+} Fila;
 
-    int quantidadeComandos;
-    cin >> quantidadeComandos;
+void criarFila(Fila *fila, int capacidade) {
+    fila->elementos = (long long *)malloc(sizeof(long long) * capacidade);
+    fila->inicio = 0;
+    fila->fim = 0;
+}
 
-    deque<long long> fila;   // deque permite percorrer (comando P)
-    string saida;            // acumula a saída para imprimir de uma vez
+int tamanho(Fila *fila) {
+    return fila->fim - fila->inicio;
+}
 
-    while (quantidadeComandos--) {
-        char comando;
-        cin >> comando;
+void inserir(Fila *fila, long long valor) {
+    fila->elementos[fila->fim] = valor;
+    fila->fim++;
+}
 
-        if (comando == 'I') {                  // insere no fim
-            long long valor;
-            cin >> valor;
-            fila.push_back(valor);
-        } else if (comando == 'R') {           // remove da frente
-            if (fila.empty()) saida += "-1\n";
-            else {
-                saida += to_string(fila.front()) + "\n";
-                fila.pop_front();
-            }
-        } else if (comando == 'F') {           // mostra a frente
-            saida += (fila.empty() ? "-1" : to_string(fila.front())) + "\n";
-        } else if (comando == 'B') {           // mostra o fim
-            saida += (fila.empty() ? "-1" : to_string(fila.back())) + "\n";
-        } else if (comando == 'S') {           // tamanho
-            saida += to_string(fila.size()) + "\n";
-        } else if (comando == 'C') {           // limpa
-            fila.clear();
-        } else if (comando == 'P') {           // imprime todos os elementos
-            for (size_t posicao = 0; posicao < fila.size(); posicao++) {
-                if (posicao > 0) saida += ' ';
-                saida += to_string(fila[posicao]);
-            }
-            saida += '\n';
-        }
+long long removerFrente(Fila *fila) {
+    long long valorRemovido = fila->elementos[fila->inicio];
+    fila->inicio++;
+    return valorRemovido;
+}
+
+int main(void) {
+    int quantidadeNumeros;
+    long long tamanhoJanela;
+    scanf("%d %lld", &quantidadeNumeros, &tamanhoJanela);
+
+    Fila janela;                  /* guarda os últimos (no máximo tamanhoJanela) valores */
+    criarFila(&janela, quantidadeNumeros);
+    long long somaJanela = 0;     /* soma dos valores dentro da janela */
+
+    for (int indice = 0; indice < quantidadeNumeros; indice++) {
+        long long numeroAtual;
+        scanf("%lld", &numeroAtual);
+
+        inserir(&janela, numeroAtual);
+        somaJanela += numeroAtual;
+
+        /* janela passou do tamanho: tira o valor mais antigo */
+        if (tamanho(&janela) > tamanhoJanela)
+            somaJanela -= removerFrente(&janela);
+
+        printf("%lld\n", somaJanela);
     }
-    cout << saida;
+
+    free(janela.elementos);
     return 0;
 }
